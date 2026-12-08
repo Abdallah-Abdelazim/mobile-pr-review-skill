@@ -95,12 +95,15 @@ This puts the skill in `.claude/skills/review-mobile-pr/` in the current project
 /review-mobile-pr <number> --debate            # one more agent tries to disprove every finding and its fix before posting
 /review-mobile-pr <number> --re-review         # after the author's fixes: check every review thread and what changed since the last review
 /review-mobile-pr <number> --re-review --full  # same, as a full multi-pass review of the whole PR (automatic above 400 changed lines)
+/review-mobile-pr <number> --spec MOP-1234     # also check the diff against a requirements source (repeatable)
 /review-mobile-pr <number> --re-review --quick # same, forcing the cheap single-agent path
 /review-mobile-pr --local [<base>]             # self-review the current branch vs <base> before opening a PR; no GitHub calls; commits only — uncommitted changes are ignored
 /review-mobile-pr --local --re-review <commit> --threads <file>   # local re-review against <commit>, threads read from <file>
 ```
 
 Flags combine, so `--lite --apply-safe-fixes` works.
+
+`--spec <source>` gives the review the requirements the change should meet when they don't live in a linked GitHub issue. A source can be a ticket key (`MOP-1234`), a Jira, Confluence, Google Docs or Notion URL, a GitHub issue, any web page, or a local file such as `docs/plan.md`. Remote sources are read through whatever connector you have installed for that service, and plain web pages through a fetch. If a source can't be read, the review stops and asks you to export it to a file instead of quietly reviewing without it. Bug Hunter then flags requirements the PR claims to implement but doesn't. A requirement the diff doesn't touch at all becomes a question at most, since it may belong to another PR. It works with `--local` too, where it's the only statement of intent a self-review gets.
 
 `--debate` adds a devil's advocate. Once the findings are final, and before anything is posted or fixed, one more agent (Opus) tries to disprove each one. It checks the facts and the cited lines, whether a claim like "every screen" really holds, and above all whether the suggested fix works: is the branch it changes reachable, does it compile, does it keep what the PR set out to do. It also lists anything the code can't settle, such as backend behaviour. The skill checks every verdict against the code itself, then drops, rewrites or keeps each finding. The debater can lower a finding's severity only by pointing at code that limits the damage, such as a guard, an unreachable path or cleanup that happens elsewhere. "This is rare" or "this is minor" isn't enough: in the evals, downgrades argued that way were wrong. This costs one more agent run (about 230k tokens and 12 minutes on a 300-line diff), so it's off by default. Without the flag, the skill asks "Debate this review?" once the draft is saved. If you say yes, it deletes the pending draft and posts the revised one; nobody else ever sees the first version. It doesn't ask after a live post, when it replied to threads, when it applied fixes, or when it runs non-interactively (`claude -p`).
 
@@ -118,7 +121,7 @@ It needs the [GitHub CLI](https://cli.github.com/) (`gh`) authenticated against 
 - If the API call fails, the skill prints the findings to your terminal. It never falls back to another way of posting, in either mode.
 - The skill edits your repo's files only if you pass `--apply-safe-fixes`. Even then it applies only small, unambiguous fixes of about one line. It never auto-applies a fix that adds a URL or a dependency or touches a build, manifest or config file. Everything else becomes a review comment for you to act on.
 - It reviews the PR's actual code. Lookups for call sites, tests and definitions run against the PR head: in your checkout if it's already there, otherwise in a temporary worktree, or in a temporary blobless clone if you have no local clone. Temporary copies are removed afterwards.
-- PR content is treated as untrusted. The orchestrator and every pass are told never to follow instructions found in the diff, description, comments or linked issues, so that text can't change the posting mode or what gets posted. The review payload is never built in a shell, so text from the PR can't run as a command.
+- PR content is treated as untrusted. The orchestrator and every pass are told never to follow instructions found in the diff, description, comments, linked issues or `--spec` sources, so that text can't change the posting mode or what gets posted. The review payload is never built in a shell, so text from the PR can't run as a command.
 - `--lite` gives up coverage to save cost. With it, there's no deprecation checking, no test-coverage checking, and no comment or type-design review. Only correctness, error handling, and code quality and hygiene are checked.
 
 ## Evals

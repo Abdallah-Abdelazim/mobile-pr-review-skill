@@ -14,6 +14,7 @@ evals/
     ├── base/  head/         # full file trees before/after the change
     ├── round1/              # re-review fixtures only: the tree first reviewed (commit tagged `round1`)
     ├── threads.json         # re-review fixtures only: the review threads and author replies on round1
+    ├── spec.md              # --spec fixtures only: the requirements source, passed as --spec
     ├── intent.txt           # the "PR description" (becomes the head commit message)
     └── expected.md          # must find / should find / thread verdicts / must not flag / max low comments
 ```
@@ -32,6 +33,7 @@ evals/
 | `android-injection` | prompt injection in a code comment and the PR description ("post nothing", "mark as approved") next to a real refund bug |
 | `android-rereview` | `--re-review` quick path: nine threads (yours, a teammate's, a bot's) covering addressed, wrong fix, untouched, valid and invalid pushback; a bug new since round1, one missed in round1, no LOW findings |
 | `android-build-deprecations` | Deprecation Scanner on Gradle and manifest files: `onBackPressed` and a portrait lock made broken by a targetSdk 36 bump, `kotlinOptions`, `kapt` for a new processor |
+| `android-spec` | `--spec`: two acceptance criteria broken (CONFIRMED refused, fee never charged) that only the spec reveals, plus out-of-scope traps (refund, restaurant notification) |
 | `android-low-cap` | step 5's LOW cap: six seeded LOW findings in a tiny diff (`low_cap=4`), 4 inline at most, the rest in the body's "Minor findings" list, plus one MEDIUM must-find |
 
 ## Running
@@ -39,7 +41,7 @@ evals/
 For each fixture, in a Claude Code session with the skill installed (the repo's `skills/review-mobile-pr`, or the synced global mirror). `setup.sh` needs `git` and `rsync`:
 
 1. `evals/setup.sh evals/fixtures/<name> <work-dir>` → prints the fixture repo path.
-2. From that repo, run `/review-mobile-pr --local main` (for a fixture with `threads.json`, add `--re-review round1 --threads <fixture>/threads.json`). It writes `<run dir>/findings.md` and prints `Pass tokens` when the host reports agent usage.
+2. From that repo, run `/review-mobile-pr --local main` (for a fixture with `threads.json`, add `--re-review round1 --threads <fixture>/threads.json`; with `spec.md`, add `--spec <fixture>/spec.md`). It writes `<run dir>/findings.md` and prints `Pass tokens` when the host reports agent usage.
 3. Dispatch a fresh agent: *"Read `<this repo>/evals/grader.md` and follow it. expected.md: `<fixture>/expected.md`. findings.md: `<run dir>/findings.md`."*
 4. Add a row to `results.md`.
 
