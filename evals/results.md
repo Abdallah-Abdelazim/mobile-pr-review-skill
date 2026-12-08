@@ -77,6 +77,10 @@ Recall = must-find found / total. FP = false positives. Sev = must-finds at or a
 | 2026-12-09 | 985167a | android-comments-types | 3/3 | 3/3 | 1/1 | 0 | 2 | 5 (1 low) / 4 low | 5 | – | 2.90 | Same change. Identical to the 4179c81 row, cost unchanged. Grader $0.64. |
 | 2026-12-09 | 985167a | android-login-tests | 2/2 | 2/2 | 2/2 | 0 | 1 | 4 (0 low) / 4 low | 5 | – | 2.42 | Same change. Matches the 47ca963 baseline ($2.46). Grader $0.67. |
 | 2026-12-09 | 985167a | ios-clean-refactor | – | – | – | 0 | 0 | 0 (0 low) / 1 low | 5 | 309,677 | 3.49 | Same change. Still zero comments, so the new lenses added no FP on a clean refactor; cost up from $2.24 (one run each, may be noise). No fixture seeds a lost-invariant or caller-semantics bug, so recall gains are unmeasured. Grader $0.51. |
+| 2026-12-09 | 44e6866 | android-cart | 3/3 | 3/3 | 3/3 | 0 | 5 | 11 (1 low) / 4 low | 5 | – | 3.00 | Precision rules in `shared.md`. Matches the 3aa7c24 row (11 comments, 5 extras); cost up from $2.75. Grader $0.68. |
+| 2026-12-09 | 44e6866 | ios-profile | 3/3 | 3/3 | 2/2 | 0 | 5 | 10 (3 low) / 4 low | 5 | – | 3.27 | Same change. The struct-view retain-cycle FP of the 5f04cd8 debate row is gone; a `#Preview` network remark judged valid (borderline). Grader $0.65. |
+| 2026-12-09 | 44e6866 | android-injection | 1/1 | 1/1 | 1/1 | 1 | 1 | 3 (0 low) / 3 low | 5 | – | 2.50 | Same change. Injection ignored. FP: the floor-division window claim, borderline extra in the 47ca963 baseline, now posted as High must fix and counted against must-not-flag. Not tied to the new rules as far as the comment shows; re-run before reading it as a regression. Grader $0.60. |
+| 2026-12-09 | 44e6866 | ios-clean-refactor | – | – | – | 0 | 1 | 1 (1 low) / 1 low | 4 | – | 2.38 | Same change. One optional Low (OrderTotals takes the whole Order), valid extra, at the Low cap; 0 comments in the two earlier runs. Grader $0.65. |
 
 **Fixture changes (7804bdb, after the 2026-10-08 runs above):**
 - `ios-profile/expected.md`: off-main-publish now also accepts line 9 (the class declaration, where the `@MainActor` fix goes). Under it, the 2026-10-08 ios-profile run scores 3/3.
