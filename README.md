@@ -92,6 +92,7 @@ This puts the skill in `.claude/skills/review-mobile-pr/` in the current project
 /review-mobile-pr <number> --lite              # cheaper — only Bug Hunter + Code-Quality Reviewer, skips deprecation/test/comment/type-design passes
 /review-mobile-pr <number> --apply-safe-fixes  # also apply narrow, safe fixes directly instead of just commenting on them
 /review-mobile-pr <number> --dry-run           # full review, print the would-be review, post nothing
+/review-mobile-pr <number> --force             # review again even though the skill already reviewed this commit
 /review-mobile-pr <number> --debate            # one more agent tries to disprove every finding and its fix before posting
 /review-mobile-pr <number> --re-review         # after the author's fixes: check every review thread and what changed since the last review
 /review-mobile-pr <number> --re-review --full  # same, as a full multi-pass review of the whole PR (automatic above 400 changed lines)
@@ -102,6 +103,8 @@ This puts the skill in `.claude/skills/review-mobile-pr/` in the current project
 ```
 
 Flags combine, so `--lite --apply-safe-fixes` works.
+
+Each posted review body starts with an invisible marker, `<!-- review-mobile-pr head=<commit> -->`. If the skill already reviewed the PR's current commit, it stops instead of posting a second review of the same code; pass `--force` to review it anyway. `--dry-run` and `--re-review` aren't blocked. `--re-review` also uses the marker to find the commit this skill last reviewed, so a manual review of yours or a bot's doesn't move its baseline.
 
 `--spec <source>` gives the review the requirements the change should meet when they don't live in a linked GitHub issue. A source can be a ticket key (`MOP-1234`), a Jira, Confluence, Google Docs or Notion URL, a GitHub issue, any web page, or a local file such as `docs/plan.md`. Remote sources are read through whatever connector you have installed for that service, and plain web pages through a fetch. If a source can't be read, the review stops and asks you to export it to a file instead of quietly reviewing without it. Bug Hunter then flags requirements the PR claims to implement but doesn't. A requirement the diff doesn't touch at all becomes a question at most, since it may belong to another PR. It works with `--local` too, where it's the only statement of intent a self-review gets.
 

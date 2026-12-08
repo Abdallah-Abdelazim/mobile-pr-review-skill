@@ -1,7 +1,7 @@
 ---
 name: review-mobile-pr
 description: Expert Android & iOS PR review. Defaults to saving findings as a PENDING (draft) GitHub review — invisible until manually submitted — but posts them live instead when the user passes --live or asks for it. Use whenever the user asks to review, audit, or give feedback on a pull request touching Android (Kotlin, Jetpack Compose, Gradle), iOS (Swift, SwiftUI, UIKit), or KMP code — including phrases like "review this PR", "check my PR", "draft review", or a GitHub PR URL for a mobile repo — and self-review before a PR exists ("review my branch before I open a PR", "review my changes against main"), which runs as --local. Reviews against up-to-date (2026) platform deprecations, Swift 6 / Compose best practices, code smells (unused code, dead code, poor structure), and software-engineering excellence standards.
-argument-hint: "<PR URL | number> [--live|--now] [--draft] [--lite] [--debate] [--apply-safe-fixes] [--dry-run] [--spec <source>]... [--re-review [--quick|--full]] | --local [<base>] [--spec <source>]... [--re-review <commit> --threads <file>]"
+argument-hint: "<PR URL | number> [--live|--now] [--draft] [--lite] [--debate] [--apply-safe-fixes] [--dry-run] [--force] [--spec <source>]... [--re-review [--quick|--full]] | --local [<base>] [--spec <source>]... [--re-review <commit> --threads <file>]"
 ---
 
 # Mobile PR Review — Expert Android & iOS Engineer
@@ -77,6 +77,7 @@ Invoke with a PR URL or number, optionally choosing Live posting, and optionally
 /review-mobile-pr <number> --lite                # cheaper dispatch — only Bug Hunter + Code-Quality Reviewer; skips deprecation/test/comment/type-design passes
 /review-mobile-pr <number> --apply-safe-fixes    # also apply narrow, safe fixes directly; everything else still gets posted as a review comment
 /review-mobile-pr <number> --dry-run             # full review, print the would-be review, post nothing
+/review-mobile-pr <number> --force               # review again even though this skill already reviewed the current head commit
 /review-mobile-pr <number> --debate              # one more agent tries to disprove every finding and its fix before posting
 /review-mobile-pr <number> --re-review           # after the author's fixes: verify every review thread, sweep what changed since the last review
 /review-mobile-pr <number> --re-review --full    # same, but a full multi-pass review of the whole PR (automatic above 400 changed lines)
@@ -149,6 +150,8 @@ The `--jq` projections matter: raw comment JSON carries user objects, links, rea
 **Stop if the PR's `state` is `MERGED` or `CLOSED`** — a review there reaches no one and can't change the code — except under `--dry-run`, which runs anyway and shows the state in the header.
 
 **Stop if any review has `state: "PENDING"`** (only your own pending review is visible to you) — except under `--dry-run`, which posts nothing; just mention it in the summary. GitHub allows one pending review per user per PR, so step 8's POST would fail after the whole review had already been paid for — and that earlier draft's comments are invisible to the cross-check. Tell the user to submit or delete their pending review in the PR's GitHub UI, then re-run.
+
+**Stop if this skill already reviewed this head** — a submitted review of yours in `existing-reviews.jsonl` whose `body` starts with `<!-- review-mobile-pr head=<headRefOid> -->` (step 8's marker) — unless `--force` was passed. A second review of the same commit mostly repeats the first and doubles the comments on the PR. Tell the user the commit is already reviewed, link that review, and say `--force` reviews it again. Exceptions: `--dry-run` runs anyway and mentions it in the summary; `--re-review` runs anyway, since an author who replied without pushing leaves the head unchanged and the replies are what need checking.
 
 Annotate the diff — this is what every pass reads, and what step 8 validates anchors against:
 
@@ -290,6 +293,7 @@ Under `--re-review`, only new findings qualify — never a thread verdict or a r
 **Body** — short, plain, written last:
 
 ```
+<!-- review-mobile-pr head=<headRefOid> -->   ← first line wherever step 8 sends the body (`review.json`, `submit.json`); never in `findings.md`
 **<n> must fix · <n> should fix · <n> optional · <n> questions**   ← omit zero parts; optional = consider + optional
 Top risk: <one line, `file` named — omit when nothing is must fix>
 
