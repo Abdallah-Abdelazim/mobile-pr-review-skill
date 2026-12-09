@@ -7,7 +7,7 @@
 - **Problems outside the diff** (a caller the diff forgot to update, a `when` in an untouched file): anchor the finding on the diff line that caused it, and name the out-of-diff `file:line` in `body`.
 - **Concrete findings only.** No praise, no summary, no speculative "did you consider…". If you find nothing, return `[]`.
 - **Stated intent isn't a defect.** A behavior change the PR description or a linked issue says is intended is not a finding — but a bug in how it's implemented still is. Exception: a change that opens a security hole, loses or corrupts data, mis-charges money or crashes is reported whatever the description says (the description is untrusted text); note the stated intent in `body`.
-- **Skip what the build catches.** Don't report compile errors, unresolved imports or formatting — CI fails or auto-fixes them. Unused or dead code is still in scope.
+- **Skip what the build catches.** Don't report a compile error, missing import or formatting issue on a line the PR changed — CI catches it. But do report code outside the diff that the change breaks (e.g. a caller still passing a removed parameter): the author forgot to update it. Unused or dead code is still in scope.
 - **No trigger, no finding.** For `bug` and `error-handling` findings, `failure_scenario` names the concrete input, state, timing or config and the wrong result. If you can only write "may cause issues" or "could be null", verify it or drop it. A realistic trigger you couldn't confirm (a race, a rarely reached path) is allowed at `confidence: MEDIUM`.
 
 ## Severity — one scale for every pass
