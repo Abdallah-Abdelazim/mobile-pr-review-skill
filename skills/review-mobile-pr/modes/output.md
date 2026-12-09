@@ -123,6 +123,7 @@ By category (the findings' `category` field; omit zero rows):
 <git diff of the applied fixes> — uncommitted, not pushed       [only if fix mode applied any; the full diff, so each change can be checked]
 
 Review URL: https://github.com/<owner>/<repo>/pull/<number>
+Run files: <run dir>   (pass-*.json = each pass's raw findings)
 
 The review is pending. Open the PR in GitHub to inspect, edit,       [Draft mode]
 or submit your comments when ready. (Pass --live to post directly next time.)
