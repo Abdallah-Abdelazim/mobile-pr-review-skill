@@ -74,6 +74,17 @@ If nothing is installed for a platform your diff touches, the review uses the bu
 
 ## Install
 
+### As a Claude Code plugin
+
+```
+/plugin marketplace add Abdallah-Abdelazim/mobile-pr-review-skill
+/plugin install mobile-pr-review@mobile-pr-review
+```
+
+The plugin's skill is `/mobile-pr-review:review-mobile-pr`. The shorter `/review-mobile-pr` used below also works, unless another command already has that name.
+
+### With the skills CLI
+
 Install with the [`skills` CLI](https://github.com/vercel-labs/skills), which works across coding agents. If you use a different agent, swap `claude-code` below for its identifier:
 
 ```
@@ -106,7 +117,7 @@ Flags combine, so `--lite --apply-safe-fixes` works.
 
 `--re-review` is for when the author has pushed fixes and asked you to look again. It goes through every review thread on the PR, yours first, and decides whether each one was addressed. When the author replied instead of changing the code, it checks whether they have a point. It then looks at what changed since the last review, and at anything the first round missed. One agent does all of this inline, reporting only Medium findings and above, so it's cheap. If more than 400 lines changed since the last review, it runs a normal full review of the whole PR instead (`--full` forces that, `--quick` forces the cheap path). Your threads get a reply inside the thread (pending, like the rest of the draft). Other reviewers' threads, and bot threads that are right and still open, are listed in the review body. It never resolves threads; the summary lists the ones that are safe to resolve. It does reopen a resolved thread that still isn't right (a wrong fix, no change, or a reply that doesn't hold up) when it replies there. Reopening is immediate, even in Draft mode, so the author sees the thread reopen before your reply appears.
 
-It needs the [GitHub CLI](https://cli.github.com/) (`gh`) authenticated against the target repo (`gh auth status`).
+It needs the [GitHub CLI](https://cli.github.com/) (`gh`) with access to the target repo. To check, run `gh api repos/<org>/<repo>`. In Claude's cloud sessions, `--re-review` can't read or reply to review threads, because GitHub's GraphQL API isn't available there. It still reviews what changed.
 
 ## Safety contract
 

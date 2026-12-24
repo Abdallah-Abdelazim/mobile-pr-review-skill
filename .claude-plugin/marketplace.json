@@ -1,0 +1,12 @@
+{
+  "name": "mobile-pr-review",
+  "description": "Pull-request review for Android, iOS and Kotlin Multiplatform.",
+  "owner": { "name": "Abdallah Abdelazim" },
+  "plugins": [
+    {
+      "name": "mobile-pr-review",
+      "source": "./",
+      "description": "Reviews Android, iOS and Kotlin Multiplatform pull requests and saves the findings as a pending (draft) GitHub review."
+    }
+  ]
+}
