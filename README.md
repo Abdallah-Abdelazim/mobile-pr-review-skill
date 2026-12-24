@@ -74,6 +74,17 @@ If nothing is installed for a platform your diff touches, the review uses the bu
 
 ## Install
 
+### As a Claude Code plugin
+
+```
+/plugin marketplace add Abdallah-Abdelazim/mobile-pr-review-skill
+/plugin install mobile-pr-review@mobile-pr-review
+```
+
+The plugin's skill is `/mobile-pr-review:review-mobile-pr`. The shorter `/review-mobile-pr` used below also works, unless another command already has that name.
+
+### With the skills CLI
+
 Install with the [`skills` CLI](https://github.com/vercel-labs/skills), which works across coding agents. If you use a different agent, swap `claude-code` below for its identifier:
 
 ```
