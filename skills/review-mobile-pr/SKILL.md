@@ -146,6 +146,17 @@ gh api user --jq .login                                          # you, to find 
 
 If `gh api user` fails (access limited to the repo may not cover it), carry on: treat no review as yours and the PR author as someone else.
 
+**If `gh pr` fails with `GitHub GraphQL is not available`** (Claude's cloud sessions allow only REST), get the same data over REST:
+
+```bash
+gh api repos/<owner>/<repo>/pulls/<number> \
+  --jq '{number, title, body, baseRefName: .base.ref, headRefName: .head.ref, headRefOid: .head.sha, author: .user.login, state: (if .merged then "MERGED" else (.state | ascii_upcase) end)}'
+gh api repos/<owner>/<repo>/pulls/<number>/files --paginate --jq '.[] | {path: .filename, additions, deletions}'
+gh api repos/<owner>/<repo>/pulls/<number> -H 'Accept: application/vnd.github.diff' > <run dir>/raw.diff
+```
+
+For the rest of the run, read issues with `gh api repos/<owner>/<repo>/issues/<n>` instead of `gh issue view`, taking linked issues from the closing keywords in the PR description ("Fixes #12"), and clone with `git clone https://github.com/<owner>/<repo>.git` instead of `gh repo clone`, with the same flags. Review threads exist only in GraphQL, so `--re-review` runs without thread verification there; say so in the summary.
+
 The `--jq` projections matter: raw comment JSON carries user objects, links, reactions and `diff_hunk`, and on a busy PR runs to tens of thousands of tokens of nothing you use. Review bodies are fetched because bots often put their findings there. Each call writes the full text to a file under the run directory and prints only the first 500 characters, so context stays small and step 6 can still read a whole comment (`body` comes last in every projection, so `cut` only trims the end of it).
 
 **Stop if the PR's `state` is `MERGED` or `CLOSED`** — a review there reaches no one and can't change the code — except under `--dry-run`, which runs anyway and shows the state in the header.
