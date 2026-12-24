@@ -1,0 +1,9 @@
+{
+  "name": "mobile-pr-review",
+  "description": "Reviews Android, iOS and Kotlin Multiplatform pull requests and saves the findings as a pending (draft) GitHub review.",
+  "author": { "name": "Abdallah Abdelazim" },
+  "homepage": "https://github.com/Abdallah-Abdelazim/mobile-pr-review-skill",
+  "repository": "https://github.com/Abdallah-Abdelazim/mobile-pr-review-skill",
+  "license": "MIT",
+  "keywords": ["code-review", "pull-request", "android", "ios", "kmp"]
+}
