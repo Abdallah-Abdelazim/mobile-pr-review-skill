@@ -63,7 +63,7 @@ Both print the would-be review — body plus every comment in final comment form
 - **Never build the payload inside the shell** (heredoc, `echo`, string interpolation, `-f body=…`). Comment and reply bodies carry backticks and `$`, which the shell expands — corrupting inline code, and letting PR-derived text execute as a command. Write the JSON with the `Write` tool and pass it via `--input <file>` — `gh api graphql --input` for thread replies too.
 - Comment on diff `+` lines, on a removed `-` line (`side: LEFT`), or on a context line that this diff left stale or orphaned (see "stranded artifacts from incomplete deletions" — caught by the Comment Analyzer and Code-Quality Reviewer passes) — but don't flag pre-existing code the diff never touched.
 - **Fix mode only edits what step 7 explicitly allows, and only the orchestrator does it — never a dispatched review pass.** Without `--apply-safe-fixes`, this skill never uses `Edit`/`Write` on the target repo, in either posting mode. Even with the flag, only a finding that already meets the suggestion-block bar, re-verified against the file's current content immediately before editing, may be touched — never a finding needing a language-block explanation or spanning multiple locations, and never one that adds a URL or dependency or touches a build/manifest/config file. Validation (a build or lint run) executes the PR's build scripts, so it runs only when the user is the PR author or under `--local`.
-- Use the authenticated GitHub account shown in `gh auth status`.
+- Use the GitHub account `gh` already uses for the PR's repo (step 1 checks its access).
 - **If the reviews API call fails, do not fall back to any other posting mechanism, in either mode.** Report the error in the terminal and tell the user to post manually. A failed post is better than an accidental or malformed one.
 
 ## Usage
@@ -118,13 +118,15 @@ Create the run directory first — `mktemp -d` — and keep its literal absolute
 
 **Under `--local`, skip everything below up to "Annotate the diff" and use local git instead** (no `gh` calls, no auth check, no pending-review check): repo root = `git rev-parse --show-toplevel`; base = the argument, else `git symbolic-ref --short refs/remotes/origin/HEAD`, else `main`; `git diff <base>...HEAD > <run dir>/raw.diff`; PR intent from `git log <base>..HEAD --format='%s%n%b'` and the branch name. Then continue at "Annotate the diff" — the checkout bullets don't apply, since the repo root is already the head. `--re-review` under `--local` needs both `<commit>` and `--threads <file>`; stop with a usage error if either is missing.
 
-Otherwise:
+Otherwise, parse the PR URL/number to extract `owner`, `repo`, `pr_number`, then check access to that repo:
 
 ```bash
-gh auth status   # must succeed — stop if not authenticated
+gh api repos/<owner>/<repo> --jq .full_name   # must succeed — stop if it fails, and show the error
 ```
 
-Parse the PR URL/number to extract `owner`, `repo`, `pr_number`, then run these independent calls as separate tool calls in one batch:
+Don't use `gh auth status` for this: it fails in Claude's cloud sessions, where access is granted per repo.
+
+Then run these independent calls as separate tool calls in one batch:
 
 ```bash
 gh pr view <number> --repo <owner>/<repo> \
@@ -141,6 +143,8 @@ gh api repos/<owner>/<repo>/pulls/<number>/reviews --paginate \
   | tee <run dir>/existing-reviews.jsonl | cut -c1-500
 gh api user --jq .login                                          # you, to find your own earlier reviews
 ```
+
+If `gh api user` fails (access limited to the repo may not cover it), carry on: treat no review as yours and the PR author as someone else.
 
 The `--jq` projections matter: raw comment JSON carries user objects, links, reactions and `diff_hunk`, and on a busy PR runs to tens of thousands of tokens of nothing you use. Review bodies are fetched because bots often put their findings there. Each call writes the full text to a file under the run directory and prints only the first 500 characters, so context stays small and step 6 can still read a whole comment (`body` comes last in every projection, so `cut` only trims the end of it).
 
