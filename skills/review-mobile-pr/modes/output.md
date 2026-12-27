@@ -118,7 +118,7 @@ By category (the findings' `category` field; omit zero rows):
 🔎 Re-verified: <n> confirmed · <n> softened · <n> dropped
 🔁 Duplicates skipped (already on PR): <n>
 🚫 Dropped for low confidence: <n>
-🥊 Debate: <n> upheld · <n> weakened · <n> refuted (<n> dropped)   [only if a debate ran]
+🥊 Debate: <n> upheld · <n> weakened · <n> refuted (<n> dropped)   [or "🥊 Debate: skipped (--lite | --no-debate | quick re-review | no findings)"]
 
 🔧 Fixes applied directly (--apply-safe-fixes): <n>          [only if fix mode was on]
 🔎 Validation: <command run and result, or "skipped: <reason>">   [only if fix mode was on]

@@ -8,8 +8,9 @@ review-mobile-pr: reviews Android, iOS and KMP pull requests.
   /review-mobile-pr <PR URL or number> [options]
   /review-mobile-pr --local [<base>] [options]
 
-With no options it reviews the PR and saves the comments as a pending
-(draft) review that only you can see until you submit it on GitHub.
+With no options it reviews the PR, has one more agent challenge every
+finding, and saves the comments as a pending (draft) review that only
+you can see until you submit it on GitHub.
 You can pass options as flags or just say what you want in your request:
 "review #123 and post it live" works the same as `#123 --live`.
 
@@ -36,11 +37,12 @@ WHERE THE COMMENTS GO
 
 HOW HARD TO LOOK
   --lite               Two review passes instead of up to six. Cheaper;
-                       skips tests, comments, type design and
-                       deprecations. "a quick/cheap review"
-  --debate             One more agent tries to disprove every finding
-                       and its fix before posting. ~230k tokens, ~12 min.
-                       "double-check the findings", "debate them"
+                       skips tests, comments, type design,
+                       deprecations and the debate. "a quick/cheap review"
+  --no-debate          Skip the debate: the agent that tries to disprove
+                       every finding and its fix before posting (on by
+                       default; ~230k tokens, ~12 min). "skip the debate"
+  --debate             Debate anyway under --lite or a quick re-review.
   --spec <source>      Also check the PR against requirements: a ticket
                        key (MOP-1234), a Jira, Confluence, Google Docs or
                        Notion link, a web page or a local file.
@@ -57,7 +59,7 @@ ACTIONS (only when you ask for them by name)
 
 WHICH ONE DO I WANT?
   First look at a PR ............ /review-mobile-pr 123
-  Big or risky PR ............... /review-mobile-pr 123 --debate
+  Faster, all passes, no debate . /review-mobile-pr 123 --no-debate
   Small PR, save tokens ......... /review-mobile-pr 123 --lite
   Author says "fixed, PTAL" ..... /review-mobile-pr 123 --re-review
   My own branch, no PR yet ...... /review-mobile-pr --local

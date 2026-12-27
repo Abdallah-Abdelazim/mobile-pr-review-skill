@@ -7,7 +7,7 @@
 # Spends real tokens: ~200–400k per fixture that dispatches passes (see results.md). Needs the skill installed.
 # Env: EVAL_OUT (output dir), EVAL_MODEL (orchestrator model; recorded in summary.tsv), EVAL_BUDGET_USD
 #      (cap per claude call, default 15), EVAL_CLAUDE_ARGS (extra flags, e.g. --bare),
-#      EVAL_FLAGS (extra skill flags appended to the prompt, e.g. --debate), EVAL_NO_SPEC (set: skip a fixture's spec.md), CLAUDE (binary).
+#      EVAL_FLAGS (extra skill flags appended to the prompt; --no-debate is added unless it has --debate), EVAL_NO_SPEC (set: skip a fixture's spec.md), CLAUDE (binary).
 set -euo pipefail
 evals=$(cd "$(dirname "$0")" && pwd)
 out=${EVAL_OUT:-$(mktemp -d)}
@@ -31,6 +31,7 @@ for name in "$@"; do
   [ -f "$evals/fixtures/$name/threads.json" ] && prompt+=" --re-review round1 --threads $evals/fixtures/$name/threads.json"
   [ -f "$evals/fixtures/$name/spec.md" ] && [ -z "${EVAL_NO_SPEC:-}" ] && prompt+=" --spec $evals/fixtures/$name/spec.md"
   prompt+="${EVAL_FLAGS:+ $EVAL_FLAGS}"
+  case " ${EVAL_FLAGS:-} " in *" --debate "*) ;; *) prompt+=" --no-debate" ;; esac
   touch "$dir/start"
   if ! (cd "$repo" && TMPDIR="$dir/tmp" "$claude" -p "$prompt" "${args[@]}" --allowedTools "$review_tools") > "$dir/review.json"; then
     echo "$name: review run failed, not graded (see $dir/review.json)" >&2; continue
