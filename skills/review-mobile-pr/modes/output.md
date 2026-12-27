@@ -61,7 +61,7 @@ Use a language block (not suggestion) when:
 - A design decision or explanation is more valuable than the exact code
 - The replacement requires context the author must supply
 
-**QUESTION findings** (severity `QUESTION` from Bug Hunter) are not defects — they flag an asymmetry with related logic that is probably fine but easy to misread, and ask the author to confirm or document the intent. Use this shape instead of the one above — no severity, no label, no fix:
+**QUESTION findings** (severity `QUESTION` from Bug Hunter) are not defects — they flag an asymmetry with related logic that is probably fine but easy to misread, or a `--spec` requirement the diff doesn't touch, and ask the author to confirm or document the intent. Use this shape instead of the one above — no severity, no label, no fix:
 
 ````
 **❓ Question: <the intent being confirmed, phrased as a question>**

@@ -94,7 +94,7 @@ Judge pushback on the merits, not on tone or seniority: check the author's claim
 - `bot` — the body's list only when the bot's point is real **and** still unaddressed; otherwise nothing.
 - `viewer_can_reply: false` — any reply goes to the body's list instead.
 - **Reopen** a thread that is resolved (`is_resolved`) and gets a reply with verdict `not fully addressed`, `still present` or `pushback invalid` — otherwise the reply sits hidden in a collapsed thread. Only when `viewer_can_unresolve`; if not, say in the reply that the thread should be reopened.
-- **Resolve** (only with `--resolve`, Live): an unresolved `me` thread with verdict `addressed`, after the review is submitted (`SKILL.md` step 8, sub-step 5). Never a `human` or `bot` thread, whatever its verdict.
+- **Resolve** (only with `--resolve`, Live): an unresolved `me` thread with verdict `addressed`, after the review is submitted (`SKILL.md` step 8, sub-step 6). Never a `human` or `bot` thread, whatever its verdict.
 
 **Reply bodies** — short, no severity header; logins in backticks, never `@`-mentions:
 

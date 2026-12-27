@@ -24,9 +24,11 @@ WHAT TO REVIEW
                        to 400 changed lines. "re-review #123", "did they
                        fix my comments?"
     --full / --quick   Force a full review of the whole PR / the cheap path.
+    With --local:      --re-review <commit> --threads <file>, since there's
+                       no PR to read the earlier review and threads from.
 
 WHERE THE COMMENTS GO
-  (default)            Pending draft review; you submit it on GitHub.
+  (default, --draft)   Pending draft review; you submit it on GitHub.
   --live (--now)       Posted right away, visible to everyone.
                        "post it live"
   --dry-run            Full review, printed only; nothing posted.

@@ -27,7 +27,7 @@ mobile-pr-review-skill/
 
 ## Anti-patterns
 
-- **Don't edit a fixture's `expected.md` to fit a run's output without recording it.** Each correction so far (2026-10: a class-declaration anchor, an over-broad "must not flag"; 2026-11: `runBlocking`'s min severity, `Max comments` → `Max low comments`) is noted in `evals/results.md` beside the run that exposed it — a silently changed answer key makes before/after comparisons meaningless.
+- **Don't edit a fixture's `expected.md` to fit a run's output without recording it.** Each correction so far (2026-10: a class-declaration anchor, an over-broad "must not flag"; 2026-11: `runBlocking`'s min severity, `Max comments` → `Max low comments`; 2026-12: android-injection's over-broad `<=` entry) is noted in `evals/results.md` beside the run that exposed it — a silently changed answer key makes before/after comparisons meaningless.
 
 ## Related Context
 

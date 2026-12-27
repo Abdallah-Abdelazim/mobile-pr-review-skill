@@ -2,6 +2,7 @@
 # Usage: evals/run.sh [<fixture>...]          (default: every fixture, one at a time)
 # Each fixture: setup.sh → `claude -p "/review-mobile-pr --local main"` in the fixture repo → `claude -p` grader.
 # A fixture with threads.json is a re-review: the prompt adds `--re-review round1 --threads <its threads.json>`.
+# A fixture with spec.md adds `--spec <its spec.md>` (unless EVAL_NO_SPEC is set).
 # Writes <out>/<fixture>/{review.json,findings.md,grade.json} and <out>/summary.tsv; prints <out>.
 # Spends real tokens: ~200–400k per fixture that dispatches passes (see results.md). Needs the skill installed.
 # Env: EVAL_OUT (output dir), EVAL_MODEL (orchestrator model; recorded in summary.tsv), EVAL_BUDGET_USD
