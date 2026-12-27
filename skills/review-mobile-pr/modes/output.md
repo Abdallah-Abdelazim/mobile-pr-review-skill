@@ -93,7 +93,8 @@ Threads — others:  <same>
 Threads — bots:    <same>
 Replies posted: <n>[ · failed: <url>, …]
 Reopened (were resolved, still not right): <url>, …   [omit when none; "Would reopen" under --local/--dry-run; visible now even in Draft]
-Safe to resolve: <url>, <url>, …              [still-unresolved threads judged addressed, pushback valid or not an issue]
+Resolved (your threads, addressed): <url>, …   [--resolve only; omit when none]
+Safe to resolve: <url>, <url>, …              [still-unresolved threads judged addressed, pushback valid or not an issue, minus those resolved above]
 New findings: <n>                             [the inline comments above; replies aren't counted here]
 
 Findings:
