@@ -84,6 +84,7 @@ Posted (one line per inline comment, most severe first):
   🟡 should fix  <file>:<line>   <title>
   …
 Not tied to a diff line: <title>, <title>      [omit when none]
+Spotted outside this PR (not posted): <file>:<line> <title> — <one-line why>, …   [`unrelated.json`; omit when none; never in the review or findings.md]
 Over the LOW cap (<low_cap>), in the body's list: <file>:<line> <title>, …   [omit when none]
 Applied directly: <file>:<line> <title>, …    [fix mode only]
 

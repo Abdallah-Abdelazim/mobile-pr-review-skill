@@ -59,6 +59,8 @@ Each comment starts with the severity, the category and what to do (**must fix**
 
 The review's summary counts findings by label, names the top risk, and lists anything that can't be anchored to a diff line, such as a caller in a file the PR didn't touch.
 
+The review comments on what the PR changes and on anything those changes make wrong, at any severity: a comment that no longer matches the code, a caller or test still assuming the old behavior, a config value now out of sync. It doesn't comment on problems the PR didn't cause or affect. If it spots a serious one anyway, it tells you in the terminal summary ("Spotted outside this PR") and keeps it off the PR.
+
 ## Optional: deeper platform coverage
 
 The bundled reference files are enough on their own. If you also have a platform skill installed, the review consults it on top of the bundled checklist, which it always reads. It uses at most two such skills per platform, picked by how relevant they are to the diff:
