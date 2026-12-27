@@ -1,0 +1,3 @@
+Enforce a daily send limit
+
+A user can send at most 5,000 AED per day in total, across all of that day's transfers. Also documents who owns the limits package.
