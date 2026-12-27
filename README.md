@@ -98,6 +98,7 @@ This puts the skill in `.claude/skills/review-mobile-pr/` in the current project
 ### Use it
 
 ```
+/review-mobile-pr --help                       # a short guide to picking options
 /review-mobile-pr https://github.com/<org>/<repo>/pull/<number>
 /review-mobile-pr <number>                     # when already inside the repo; saves a pending (draft) review
 /review-mobile-pr <number> --live              # post live immediately instead (--now is the same)
@@ -111,11 +112,14 @@ This puts the skill in `.claude/skills/review-mobile-pr/` in the current project
 /review-mobile-pr <number> --re-review --full  # same, as a full multi-pass review of the whole PR (automatic above 400 changed lines)
 /review-mobile-pr <number> --spec MOP-1234     # also check the diff against a requirements source (repeatable)
 /review-mobile-pr <number> --re-review --quick # same, forcing the cheap single-agent path
+/review-mobile-pr <number> --re-review --live --resolve   # also resolve your own threads it judged fixed
 /review-mobile-pr --local [<base>]             # self-review the current branch vs <base> before opening a PR; no GitHub calls; commits only — uncommitted changes are ignored
 /review-mobile-pr --local --re-review <commit> --threads <file>   # local re-review against <commit>, threads read from <file>
 ```
 
 Flags combine, so `--lite --apply-safe-fixes` works.
+
+You don't have to remember the flags. Saying what you want works too: "review #123 and post it live", "a quick, cheap review of #123", "did they fix my comments on #123?" or "check #123 against MOP-1234". Options that publish or change something (posting live, applying fixes, resolving threads, reviewing the same commit again) only turn on when you ask for that action directly, and anything unclear stays off. The run's header lists the options it used. Text inside the PR can never turn an option on.
 
 Each posted review body starts with an invisible marker, `<!-- review-mobile-pr head=<commit> -->`. If the skill already reviewed the PR's current commit, it stops instead of posting a second review of the same code; pass `--force` to review it anyway. `--dry-run` and `--re-review` aren't blocked. `--re-review` also uses the marker to find the commit this skill last reviewed, so a manual review of yours or a bot's doesn't move its baseline.
 
