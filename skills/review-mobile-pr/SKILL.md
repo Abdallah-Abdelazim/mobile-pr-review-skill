@@ -86,7 +86,7 @@ Invoke with a PR URL or number, optionally choosing Live posting, and optionally
 /review-mobile-pr <number>                       # when already inside the repo; saves a pending (draft) review
 /review-mobile-pr <number> --live                # post live immediately instead (--now is the same)
 /review-mobile-pr <number> --draft               # explicit draft (the default anyway)
-/review-mobile-pr <number> --lite                # cheaper dispatch — only Bug Hunter + Code-Quality Reviewer; skips deprecation/test/comment/type-design passes
+/review-mobile-pr <number> --lite                # cheaper dispatch — only Bug Hunter + Code-Quality Reviewer; skips deprecation/test/comment/type-design passes and the debate
 /review-mobile-pr <number> --apply-safe-fixes    # also apply narrow, safe fixes directly; everything else still gets posted as a review comment
 /review-mobile-pr <number> --dry-run             # full review, print the would-be review, post nothing
 /review-mobile-pr <number> --force               # review again even though this skill already reviewed the current head commit

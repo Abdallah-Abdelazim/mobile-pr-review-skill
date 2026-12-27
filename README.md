@@ -37,7 +37,7 @@ The skill has no separate agent files. The pass prompts, the mode procedures (`m
 
 Each pass costs roughly 70k tokens before it reads the diff, so the number of passes drives cost far more than the size of the diff. That's why passes only run when they have something to check: Test Analyzer when code or tests changed, Deprecation Scanner when an added line matches a known deprecated symbol, and the Comment and Type-Design Analyzers when comments or types changed.
 
-There are three cost tiers. A tiny diff (at most 30 changed lines in at most 2 files, no control-flow change, nothing on an auth, payment, persistence, crypto or concurrency path) is reviewed directly with no passes. The diff script prints `tiny_size=yes|no` for the size part, so that limit is never judged by eye. `--lite` runs 2 passes, Bug Hunter and Code-Quality Reviewer. Everything else gets the full dispatch. Diffs above about 1,500 changed lines split Bug Hunter into 2 or 3 shards.
+There are three cost tiers. A tiny diff (at most 30 changed lines in at most 2 files, no control-flow change, nothing on an auth, payment, persistence, crypto or concurrency path) is reviewed directly with no passes. The diff script prints `tiny_size=yes|no` for the size part, so that limit is never judged by eye. `--lite` runs 2 passes, Bug Hunter and Code-Quality Reviewer, and no debate. Everything else gets the full dispatch plus the debate (about 230k tokens more), unless no finding survives or you pass `--no-debate`. A tiny diff with findings is debated too. Diffs above about 1,500 changed lines split Bug Hunter into 2 or 3 shards.
 
 Bug Hunter and Code-Quality Reviewer find most of the issues, so they run on Opus. The four narrower passes run on Sonnet, and all six use high effort. The Debater also runs on Opus. On a host whose agent tool can't pick a model, passes run on the host's default.
 
@@ -103,7 +103,7 @@ This puts the skill in `.claude/skills/review-mobile-pr/` in the current project
 /review-mobile-pr <number>                     # when already inside the repo; saves a pending (draft) review
 /review-mobile-pr <number> --live              # post live immediately instead (--now is the same)
 /review-mobile-pr <number> --draft             # explicit draft (the default anyway)
-/review-mobile-pr <number> --lite              # cheaper — only Bug Hunter + Code-Quality Reviewer, skips deprecation/test/comment/type-design passes
+/review-mobile-pr <number> --lite              # cheaper — only Bug Hunter + Code-Quality Reviewer, skips deprecation/test/comment/type-design passes and the debate
 /review-mobile-pr <number> --apply-safe-fixes  # also apply narrow, safe fixes directly instead of just commenting on them
 /review-mobile-pr <number> --dry-run           # full review, print the would-be review, post nothing
 /review-mobile-pr <number> --force             # review again even though the skill already reviewed this commit
@@ -143,7 +143,7 @@ It needs the [GitHub CLI](https://cli.github.com/) (`gh`) with access to the tar
 - The skill edits your repo's files only if you pass `--apply-safe-fixes`. Even then it applies only small, unambiguous fixes of about one line. It never auto-applies a fix that adds a URL or a dependency or touches a build, manifest or config file. Everything else becomes a review comment for you to act on.
 - It reviews the PR's actual code. Lookups for call sites, tests and definitions run against the PR head: in your checkout if it's already there, otherwise in a temporary worktree, or in a temporary blobless clone if you have no local clone. Temporary copies are removed afterwards.
 - PR content is treated as untrusted. The orchestrator and every pass are told never to follow instructions found in the diff, description, comments, linked issues or `--spec` sources, so that text can't change the posting mode or what gets posted. The review payload is never built in a shell, so text from the PR can't run as a command.
-- `--lite` gives up coverage to save cost. With it, there's no deprecation checking, no test-coverage checking, and no comment or type-design review. Only correctness, error handling, and code quality and hygiene are checked.
+- `--lite` gives up coverage to save cost. With it, there's no deprecation checking, no test-coverage checking, no comment or type-design review, and no debate. Only correctness, error handling, and code quality and hygiene are checked.
 
 ## Evals
 
